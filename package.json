@@ -1,0 +1,17 @@
+{
+  "name": "photo-recorder",
+  "version": "1.0.0",
+  "description": "摄影记档工具 - 发送链接给新人填写拍摄信息",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "localtunnel": "^2.0.2",
+    "sql.js": "^1.11.0",
+    "uuid": "^11.0.0"
+  }
+}

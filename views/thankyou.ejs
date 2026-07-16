@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提交成功</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="thankyou-page">
+  <div class="thankyou-wrapper">
+    <div class="thankyou-icon">✅</div>
+    <h1>提交成功</h1>
+    <p><strong><%= name %></strong>，您的信息已提交成功！</p>
+    <p>摄影师会尽快与您联系确认拍摄细节。</p>
+    <a href="/form/<%= order.id %>" class="btn btn-link">返回</a>
+  </div>
+</body>
+</html>

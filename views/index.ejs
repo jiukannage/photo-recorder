@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>摄影记档 · 看板</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>📸 摄影记档</h1>
+    <p>管理拍摄单，发送链接给新人填写信息</p>
+  </header>
+
+  <div class="container">
+    <!-- 创建拍摄单 -->
+    <section class="card">
+      <h2>创建新拍摄单</h2>
+      <form action="/orders" method="POST" class="create-form">
+        <div class="field">
+          <label for="title">拍摄主题</label>
+          <input type="text" id="title" name="title" placeholder="例如：张先生婚纱照" required>
+        </div>
+        <div class="field">
+          <label for="description">拍摄说明</label>
+          <textarea id="description" name="description" rows="3" placeholder="简要描述拍摄项目…"></textarea>
+        </div>
+        <div class="field">
+          <label for="requirements">填写要求 <small>（显示在表单页给新人看）</small></label>
+          <textarea id="requirements" name="requirements" rows="4" placeholder="请新人填写哪些信息？例如：姓名、联系方式、拍摄类型、服装要求…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">生成拍摄单</button>
+      </form>
+    </section>
+
+    <!-- 拍摄单列表 -->
+    <section class="card">
+      <h2>拍摄单列表</h2>
+      <% if (orders.length === 0) { %>
+        <p class="empty">还没有拍摄单，新建一个吧。</p>
+      <% } else { %>
+        <div class="order-list">
+          <% orders.forEach(order => { %>
+            <div class="order-item">
+              <div class="order-info">
+                <strong><%= order.title %></strong>
+                <span class="order-date"><%= order.created_at %></span>
+                <% if (order.requirements) { %>
+                  <p class="order-desc"><%= order.requirements %></p>
+                <% } %>
+              </div>
+              <div class="order-actions">
+                <a href="/form/<%= order.id %>" class="btn btn-link" target="_blank">🔗 表单链接</a>
+                <button class="btn btn-copy" data-link="<%= `${host}/form/${order.id}` %>">复制链接</button>
+                <form action="/orders/<%= order.id %>/delete" method="POST" class="inline-form" onsubmit="return confirm('确认删除此拍摄单及其所有提交？')">
+                  <button type="submit" class="btn btn-danger">删除</button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- 已提交的信息 -->
+    <section class="card">
+      <h2>已提交的信息</h2>
+      <% if (submissions.length === 0) { %>
+        <p class="empty">还没有人提交信息。</p>
+      <% } else { %>
+        <div class="submission-list">
+          <% submissions.forEach(s => { %>
+            <div class="submission-item">
+              <div class="submission-header">
+                <strong><%= s.name %></strong>
+                <span class="badge"><%= s.shoot_type || '未填写' %></span>
+                <span class="submission-date"><%= s.submitted_at %></span>
+                <span class="order-tag"><%= s.order_title %></span>
+              </div>
+              <div class="submission-details">
+                <% if (s.phone) { %><span>📞 <%= s.phone %></span><% } %>
+                <% if (s.wechat) { %><span>💬 <%= s.wechat %></span><% } %>
+                <% if (s.shoot_date) { %><span>📅 <%= s.shoot_date %></span><% } %>
+                <% if (s.location) { %><span>📍 <%= s.location %></span><% } %>
+                <% if (s.costume) { %><span>👔 <%= s.costume %></span><% } %>
+                <% if (s.makeup) { %><span>💄 <%= s.makeup %></span><% } %>
+                <% if (s.special_requests) { %><span class="full-width">📝 <%= s.special_requests %></span><% } %>
+                <% if (s.other_info) { %><span class="full-width"><%= s.other_info %></span><% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </div>
+
+  <script>
+    document.querySelectorAll('.btn-copy').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const link = btn.dataset.link;
+        try {
+          await navigator.clipboard.writeText(link);
+          btn.textContent = '已复制 ✓';
+          setTimeout(() => { btn.textContent = '复制链接'; }, 2000);
+        } catch {
+          prompt('手动复制链接:', link);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
